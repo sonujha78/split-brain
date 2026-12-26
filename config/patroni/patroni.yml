@@ -11,6 +11,7 @@ bootstrap:
     maximum_lag_on_failover: 1048576
     failsafe_mode: true
     synchronous_mode: true
+    synchronous_mode_strict: true
     postgresql:
       use_pg_rewind: true
       use_slots: true
