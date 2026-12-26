@@ -1,0 +1,28 @@
+- name: Check Patroni cluster health
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    patronictl: [docker, compose, -f, compose/docker-compose.yml, exec, -T, pg1,
+                 /opt/patroni/bin/patronictl, -c, /etc/patroni.yml]
+  tasks:
+    - name: Wait for one leader, one sync standby and all members healthy
+      ansible.builtin.command:
+        argv: "{{ patronictl + ['list', '-f', 'json'] }}"
+        chdir: "{{ playbook_dir }}/.."
+      register: cluster
+      changed_when: false
+      until: >
+        cluster.rc == 0 and
+        (cluster.stdout | from_json | selectattr('Role', 'equalto', 'Leader') | list | length) == 1 and
+        (cluster.stdout | from_json | selectattr('Role', 'equalto', 'Sync Standby') | list | length) == 1 and
+        (cluster.stdout | from_json | selectattr('State', 'in', ['running', 'streaming']) | list | length) == 3
+      retries: 30
+      delay: 2
+
+    - name: Show members
+      ansible.builtin.debug:
+        msg: "{{ item.Member }}: {{ item.Role }} ({{ item.State }})"
+      loop: "{{ cluster.stdout | from_json }}"
+      loop_control:
+        label: "{{ item.Member }}"

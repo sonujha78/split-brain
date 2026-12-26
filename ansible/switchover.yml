@@ -1,0 +1,22 @@
+- import_playbook: health.yml
+
+- name: Switch leadership to the sync standby
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Run switchover
+      ansible.builtin.command:
+        argv: "{{ patronictl + ['switchover', 'split-brain', '--leader', leader, '--candidate', candidate, '--force'] }}"
+        chdir: "{{ playbook_dir }}/.."
+      vars:
+        patronictl: [docker, compose, -f, compose/docker-compose.yml, exec, -T, pg1,
+                     /opt/patroni/bin/patronictl, -c, /etc/patroni.yml]
+        members: "{{ cluster.stdout | from_json }}"
+        leader: "{{ (members | selectattr('Role', 'equalto', 'Leader') | first).Member }}"
+        candidate: "{{ (members | selectattr('Role', 'equalto', 'Sync Standby') | first).Member }}"
+      register: result
+      failed_when: "'Successfully switched over' not in result.stdout"
+      changed_when: true
+
+- import_playbook: health.yml
