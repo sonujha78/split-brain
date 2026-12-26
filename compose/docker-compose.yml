@@ -139,6 +139,19 @@ services:
       - ../results:/results
     command: run --console-output=/results/acked.log /load/orders.js
 
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ../observability/prometheus:/etc/prometheus:ro
+  alertmanager:
+    image: prom/alertmanager:v0.28.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:9093:9093"]
+    volumes:
+      - ../observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+
 volumes:
   pg1-data:
   pg2-data:

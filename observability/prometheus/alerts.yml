@@ -1,0 +1,18 @@
+groups:
+  - name: split-brain
+    rules:
+      - alert: NoPrimary
+        expr: sum(patroni_primary) < 1 or absent(patroni_primary)
+        for: 10s
+        labels: {severity: critical}
+      - alert: MultiplePrimaries
+        expr: sum(patroni_primary) > 1
+        labels: {severity: critical}
+      - alert: PatroniNodeDown
+        expr: up{job="patroni"} == 0
+        for: 15s
+        labels: {severity: warning}
+      - alert: EtcdMemberDown
+        expr: up{job="etcd"} == 0
+        for: 15s
+        labels: {severity: warning}
