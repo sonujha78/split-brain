@@ -109,6 +109,26 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    build: ../app
+    image: split-brain/orders-api:local
+    restart: unless-stopped
+    depends_on:
+      pgbouncer: {condition: service_healthy}
+    environment:
+      PGHOST: pgbouncer
+      PGPORT: "6432"
+      PGDATABASE: orders
+      PGUSER: app
+      PGPASSWORD: ${APP_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   pg1-data:
   pg2-data:
