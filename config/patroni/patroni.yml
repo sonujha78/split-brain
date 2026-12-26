@@ -17,6 +17,7 @@ bootstrap:
       use_slots: true
       parameters:
         wal_log_hints: "on"
+        max_slot_wal_keep_size: 512MB
   initdb:
     - encoding: UTF8
     - data-checksums
