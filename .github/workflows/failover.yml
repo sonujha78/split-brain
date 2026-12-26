@@ -1,0 +1,20 @@
+name: failover-smoke-test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  failover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the cluster
+        run: bash verify/bootstrap.sh
+      - name: Kill the leader under load
+        run: |
+          bash chaos/kill-leader.sh | tee results/failover.log
+          grep -qx 'lost: 0' results/failover.log
+          test "$(grep -c 'ACK ' results/acked.log)" -ge 1000
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f compose/docker-compose.yml logs --tail=80
