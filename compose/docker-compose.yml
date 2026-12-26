@@ -39,3 +39,53 @@ services:
       ETCD_NAME: etcd3
       ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd3:2380
       ETCD_ADVERTISE_CLIENT_URLS: http://etcd3:2379
+
+  pg1: &pg
+    build: ../config/patroni
+    image: split-brain/patroni:local
+    restart: unless-stopped
+    depends_on:
+      etcd1: {condition: service_healthy}
+      etcd2: {condition: service_healthy}
+      etcd3: {condition: service_healthy}
+    environment: &pg-env
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: ${PG_SUPERUSER_PASSWORD}
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: ${PG_REPLICATION_PASSWORD}
+      PATRONI_NAME: pg1
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg1:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg1:5432
+    volumes:
+      - ../config/patroni/patroni.yml:/etc/patroni.yml:ro
+      - pg1-data:/var/lib/postgresql/patroni
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8008/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  pg2:
+    <<: *pg
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg2
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg2:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg2:5432
+    volumes:
+      - ../config/patroni/patroni.yml:/etc/patroni.yml:ro
+      - pg2-data:/var/lib/postgresql/patroni
+  pg3:
+    <<: *pg
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg3
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg3:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg3:5432
+    volumes:
+      - ../config/patroni/patroni.yml:/etc/patroni.yml:ro
+      - pg3-data:/var/lib/postgresql/patroni
+
+volumes:
+  pg1-data:
+  pg2-data:
+  pg3-data:
