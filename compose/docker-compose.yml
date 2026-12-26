@@ -85,6 +85,15 @@ services:
       - ../config/patroni/patroni.yml:/etc/patroni.yml:ro
       - pg3-data:/var/lib/postgresql/patroni
 
+  haproxy:
+    image: haproxy:3.0
+    restart: unless-stopped
+    depends_on: [pg1, pg2, pg3]
+    ports:
+      - "127.0.0.1:7000:7000"
+    volumes:
+      - ../config/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
 volumes:
   pg1-data:
   pg2-data:
