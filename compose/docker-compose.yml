@@ -94,6 +94,21 @@ services:
     volumes:
       - ../config/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
 
+  pgbouncer:
+    build: ../config/pgbouncer
+    image: split-brain/pgbouncer:local
+    restart: unless-stopped
+    depends_on: [haproxy]
+    environment:
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - ../config/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-p", "6432"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   pg1-data:
   pg2-data:
