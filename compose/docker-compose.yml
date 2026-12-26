@@ -53,11 +53,14 @@ services:
       PATRONI_SUPERUSER_PASSWORD: ${PG_SUPERUSER_PASSWORD}
       PATRONI_REPLICATION_USERNAME: replicator
       PATRONI_REPLICATION_PASSWORD: ${PG_REPLICATION_PASSWORD}
+      PGBACKREST_REPO1_S3_KEY_SECRET: ${S3_SECRET_KEY}
       PATRONI_NAME: pg1
       PATRONI_RESTAPI_CONNECT_ADDRESS: pg1:8008
       PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg1:5432
     volumes:
       - ../config/patroni/patroni.yml:/etc/patroni.yml:ro
+      - ../config/pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ../certs/public.crt:/etc/pgbackrest/ca.crt:ro
       - pg1-data:/var/lib/postgresql/patroni
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8008/health"]
@@ -73,6 +76,8 @@ services:
       PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg2:5432
     volumes:
       - ../config/patroni/patroni.yml:/etc/patroni.yml:ro
+      - ../config/pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ../certs/public.crt:/etc/pgbackrest/ca.crt:ro
       - pg2-data:/var/lib/postgresql/patroni
   pg3:
     <<: *pg
@@ -83,6 +88,8 @@ services:
       PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg3:5432
     volumes:
       - ../config/patroni/patroni.yml:/etc/patroni.yml:ro
+      - ../config/pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ../certs/public.crt:/etc/pgbackrest/ca.crt:ro
       - pg3-data:/var/lib/postgresql/patroni
 
   haproxy:

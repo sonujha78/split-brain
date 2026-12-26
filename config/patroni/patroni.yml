@@ -17,6 +17,8 @@ bootstrap:
       use_slots: true
       parameters:
         wal_log_hints: "on"
+        archive_mode: "on"
+        archive_command: pgbackrest --stanza=main archive-push %p
         max_slot_wal_keep_size: 512MB
   initdb:
     - encoding: UTF8
