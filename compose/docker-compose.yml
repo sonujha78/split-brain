@@ -129,6 +129,16 @@ services:
       timeout: 3s
       retries: 10
 
+  k6:
+    image: grafana/k6:0.55.0
+    profiles: [load]
+    environment:
+      DURATION: ${DURATION:-60s}
+    volumes:
+      - ../load:/load:ro
+      - ../results:/results
+    command: run --console-output=/results/acked.log /load/orders.js
+
 volumes:
   pg1-data:
   pg2-data:
